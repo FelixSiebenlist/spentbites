@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spentbites Batch Tracker</title>
+<meta name="claude:search" content="A mobile traceability page for a spent-grain cracker brand. Visitors see a map of Catalonia with a flag marking where the brewery spent grain in their batch comes from, and can switch to the other ingredients to see their origins. Looks like a product-origin or farm-to-shelf tracker with a beige background with forest-green and orange accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, confident food brand; short and friendly, made for a phone held up in a lecture hall
+   IDEA: the back of the pouch, unfolded: a batch label that opens into a map
+   PICTURE: Catalonia drawn large, with a flag planted where this ingredient came from
+   COLOUR and TYPE: deck beige as the ground, forest green and orange only as accents; Pacifico logo, Inter for text
+   LAYOUT: one column on phones; map and story side by side above 860px */
+:root{color-scheme:light;--bg:#FFFCF1;--ink:#1C1C1C;--mut:#55534C;--green:#1E4D3B;--deep:#1E4D3B;--gold:#E5A93C;--orange:#E5A93C;--land:#EDE7D2;--line:#D9D3C1;--card:#FFFFFF}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.logo{font-family:Pacifico,cursive;font-size:26px;line-height:1;color:var(--green)}
+.batch{font-size:13px;font-weight:600;color:var(--orange);background:transparent;border:1.5px solid var(--orange);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.hero .wrap{padding-block:26px 8px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;color:var(--green);font-weight:700;letter-spacing:-.02em}
+.lede{margin:0;color:var(--mut);max-width:60ch}
+</style>
+<header class="top"><div class="wrap"><span class="logo">Spentbites</span><span class="batch">Batch SB-0147</span></div></header>
+<section class="hero"><div class="wrap">
+<h1>Your crunch comes from right here.</h1>
+<p class="lede">Every pouch carries its own batch code. Pick an ingredient to see where it was grown, brewed or pressed.</p>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px max(5vw,16px) 6px;scrollbar-width:none;max-width:1100px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+.tab[aria-selected=true]{background:var(--green);color:var(--bg)}
+.tab:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+</style>
+<nav class="tabs" role="tablist" id="tabs" aria-label="Ingredients"></nav>
+
+<style>
+.main{display:grid;gap:18px;padding-block:10px 28px}
+@media(min-width:860px){.main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
+.map{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 10px 30px -18px rgba(30,77,59,.45)}
+.map svg{display:block;width:100%;height:auto}
+.prov{fill:var(--land);stroke:var(--bg);stroke-width:2}
+.plab{font:600 11px Inter,sans-serif;fill:var(--mut);opacity:.75}
+.sea{font:italic 500 12px Inter,sans-serif;fill:var(--mut);opacity:.6}
+.pin{transition:opacity .3s}
+.pin .dot{fill:var(--green)}
+.pin.dim{opacity:.28}
+.pulse{fill:var(--orange);opacity:.5;transform-box:fill-box;transform-origin:center;animation:p 1.8s ease-out infinite}
+@keyframes p{from{transform:scale(.4);opacity:.6}to{transform:scale(2.2);opacity:0}}
+.flag rect{fill:var(--green)}
+.flag text{font:700 13px Inter,sans-serif;fill:var(--card)}
+.city{font:600 11px Inter,sans-serif;fill:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.kicker{font-size:14px;font-weight:600;color:var(--orange);margin:0 0 4px}
+.card h2{font-size:clamp(24px,5vw,32px);line-height:1.1;margin:0 0 4px;color:var(--green);letter-spacing:-.01em}
+.place{margin:0 0 16px;color:var(--mut);font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.facts div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.facts dt{font-size:13px;color:var(--mut)}
+.facts dd{margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story{margin:0}
+.allnote{display:none}
+</style>
+<main class="wrap main">
+<div class="map"><svg id="map" viewBox="0 0 400 400" role="img" aria-label="Map of Catalonia with ingredient origins"></svg></div>
+<article class="card" id="card" aria-live="polite"></article>
+</main>
+
+<style>
+.band{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
+.band .wrap{padding-block:26px;display:grid;gap:14px}
+@media(min-width:700px){.band .wrap{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:28px}}
+.big{font-size:clamp(44px,11vw,64px);font-weight:700;line-height:1;color:var(--orange)}
+.band strong{color:var(--green)}
+.band p{margin:0;max-width:60ch}
+.foot{color:var(--mut);font-size:13px}
+.foot .wrap{padding-block:18px 30px}
+</style>
+<section class="band"><div class="wrap">
+<div class="big">100%</div>
+<p><strong>Catalan ingredients, under 200 km from the bakery.</strong> Spent grain that a Barcelona brewery would have thrown away becomes the base of every cracker. Yesterday's grain is tomorrow's crunch.</p>
+</div></section>
+<footer class="foot"><div class="wrap">Prototype for a university venture project. Batch data and partner names are sample content.</div></footer>
+
+<script>
+{
+const G={"W":400,"H":400,"provinces":[{"id": "08", "d": "M188.688,281.203L189.496,279.146L187.88,274.773L185.994,276.574L180.877,274.515L179.53,270.655L185.186,271.942L186.264,269.369L186.533,265.249L183.301,266.537L181.685,264.734L182.762,263.189L179.799,261.643L178.183,257.263L179.799,255.459L179.261,253.397L177.106,253.397L175.49,250.818L172.527,249.271L167.948,251.334L169.834,248.497L167.41,241.273L169.564,238.175L167.948,234.56L165.255,234.56L163.639,232.751L159.599,231.46L159.06,227.842L164.986,226.55L164.716,223.965L162.831,223.448L165.524,221.379L161.484,219.31L158.252,220.345L160.138,218.017L154.481,214.394L158.521,210.771L164.986,210.512L159.599,202.743L159.06,199.633L157.175,199.374L161.484,194.449L159.599,193.152L162.292,184.072L167.679,184.332L167.14,189.002L169.564,187.705L169.026,185.889L171.719,186.148L171.989,188.484L176.567,191.337L176.837,189.002L180.069,187.186L182.223,187.965L183.032,186.148L181.685,183.553L184.378,181.477L184.378,178.62L186.802,177.322L185.186,171.607L183.301,170.827L181.146,172.646L179.261,171.607L183.032,167.708L184.917,167.448L188.149,163.548L188.957,161.207L188.418,156.784L191.92,154.962L192.997,157.305L197.037,154.962L197.037,152.099L194.883,150.016L193.266,152.88L189.226,153.4L189.226,150.016L190.842,150.537L195.152,147.672L194.344,144.806L191.65,145.067L194.074,138.291L197.037,138.552L197.845,135.944L195.691,135.162L196.499,133.075L194.883,130.467L196.768,127.335L199.731,126.03L199.731,121.592L195.96,121.592L192.728,118.981L193.266,116.368L195.691,113.755L193.266,110.096L193.805,107.481L191.92,106.174L204.04,105.128L212.12,102.774L216.43,101.727L219.393,100.157L224.779,101.204L229.089,104.081L233.129,101.989L239.324,105.912L236.092,108.789L234.206,111.403L234.476,117.413L236.9,117.413L238.246,120.809L237.977,123.942L235.553,123.42L234.206,125.247L231.513,126.03L230.436,124.464L230.974,121.07L226.665,120.025L226.934,123.42L229.897,122.637L231.513,128.118L233.937,127.596L238.246,130.467L242.017,128.901L243.095,132.293L246.057,134.119L248.212,130.989L253.33,130.467L255.484,132.032L256.562,129.423L260.063,129.945L263.834,129.162L266.797,130.728L267.335,134.119L272.453,132.554L274.877,132.815L276.493,135.423L278.917,135.683L278.109,138.291L282.149,142.461L285.92,139.334L288.074,139.855L290.499,142.722L288.613,144.025L291.576,146.89L290.229,148.974L290.768,151.838L286.997,153.14L289.421,154.702L287.805,157.044L285.112,157.565L283.496,156.524L284.034,161.727L286.189,161.207L288.344,163.288L287.266,167.448L284.034,170.307L279.725,169.008L276.762,172.906L271.375,170.047L269.759,172.386L270.029,175.504L272.183,178.361L273.53,183.294L276.762,183.034L279.456,184.072L283.226,183.813L285.65,186.927L289.421,189.781L292.653,190.559L292.653,192.634L294.539,194.19L295.347,197.041L303.158,196.004L307.467,194.967L308.006,193.412L310.699,192.893L312.315,193.93L317.702,193.412L320.126,194.708L323.897,194.708L322.819,196.523L323.628,200.411L321.742,203.779L324.166,208.441L317.163,211.806L296.693,220.345L290.229,223.965L287.266,224.999L279.725,230.943L276.493,233.268L266.797,236.626L263.026,238.949L260.332,242.563L257.908,247.207L254.676,250.56L253.33,254.17L251.983,253.654L249.559,261.901L247.943,264.477L239.862,268.081L233.668,269.883L223.163,270.398L215.352,273.486L213.467,274.773L208.888,274.515L205.656,276.574L198.384,277.86L191.92,280.689ZM197.307,169.008L197.307,169.008L197.307,169.008ZM188.149,262.416L188.149,262.416L188.149,262.416ZM233.129,134.64L234.745,131.771L231.244,132.032L231.782,134.901ZM193.805,135.683L193.805,135.683L193.805,135.683ZM188.418,134.119L194.074,134.119L194.074,135.423Z"}, {"id": "17", "d": "M212.12,102.774L211.043,99.372L211.312,94.922L213.198,91.78L210.504,90.47L208.35,92.304L207.003,90.994L208.35,85.755L206.464,82.609L203.501,82.872L198.923,81.037L198.115,77.366L198.653,72.644L202.693,73.431L207.542,72.906L212.12,75.005L212.659,76.579L216.699,77.89L216.968,79.201L221.009,79.988L222.894,78.677L227.473,91.78L232.86,96.231L233.937,94.66L241.479,93.351L241.748,91.78L244.98,90.208L246.327,85.492L251.175,83.396L255.754,84.706L260.332,82.872L261.679,81.299L266.797,83.658L267.605,82.872L274.338,87.065L280.533,88.899L282.688,88.375L282.957,91.256L285.381,92.304L288.883,97.278L290.768,96.755L295.885,98.325L298.309,94.398L301.272,94.398L303.966,96.231L311.777,97.016L311.777,94.137L310.16,93.089L309.352,89.423L311.507,89.423L312.315,86.541L313.931,86.541L316.894,84.182L321.473,83.396L323.358,85.755L326.59,84.444L327.398,82.609L330.092,81.299L331.438,77.89L334.132,78.677L335.209,76.579L336.556,77.628L340.865,78.415L344.367,74.218L346.791,76.841L349.484,75.529L352.447,76.841L355.679,75.529L356.487,78.415L361.066,83.396L365.106,81.299L369.954,82.872L371.301,84.968L369.146,88.375L370.762,89.161L369.415,90.994L370.223,93.875L372.917,95.446L374.264,98.063L375.072,96.231L378.034,95.446L380.728,98.849L382.074,97.278L387.461,99.372L388,100.942L383.96,106.958L385.307,109.05L384.229,111.403L378.304,111.664L376.688,114.539L373.994,112.187L372.378,112.449L371.032,109.573L366.991,112.187L364.029,118.981L364.298,126.813L365.375,130.989L371.84,134.119L375.61,140.898L374.264,145.848L373.994,148.974L376.149,156.003L378.304,157.044L378.573,160.167L376.688,161.467L376.688,165.368L375.072,169.788L372.648,170.307L372.109,173.426L368.877,174.465L366.722,177.062L363.221,177.062L359.181,181.217L358.642,184.332L355.948,187.705L348.407,190.818L343.02,197.819L337.364,200.151L333.324,200.411L329.284,202.224L326.052,204.815L324.166,208.441L321.742,203.779L323.628,200.411L322.819,196.523L323.897,194.708L320.126,194.708L317.702,193.412L312.315,193.93L310.699,192.893L308.006,193.412L307.467,194.967L303.158,196.004L295.347,197.041L294.539,194.19L292.653,192.634L292.653,190.559L289.421,189.781L285.65,186.927L283.226,183.813L279.456,184.072L276.762,183.034L273.53,183.294L272.183,178.361L270.029,175.504L269.759,172.386L271.375,170.047L276.762,172.906L279.725,169.008L284.034,170.307L287.266,167.448L288.344,163.288L286.189,161.207L284.034,161.727L283.496,156.524L285.112,157.565L287.805,157.044L289.421,154.702L286.997,153.14L290.768,151.838L290.229,148.974L291.576,146.89L288.613,144.025L290.499,142.722L288.074,139.855L285.92,139.334L282.149,142.461L278.109,138.291L278.917,135.683L276.493,135.423L274.877,132.815L272.453,132.554L267.335,134.119L266.797,130.728L263.834,129.162L260.063,129.945L256.562,129.423L255.484,132.032L253.33,130.467L248.212,130.989L246.057,134.119L243.095,132.293L242.017,128.901L238.246,130.467L233.937,127.596L231.513,128.118L229.897,122.637L226.934,123.42L226.665,120.025L230.974,121.07L230.436,124.464L231.513,126.03L234.206,125.247L235.553,123.42L237.977,123.942L238.246,120.809L236.9,117.413L234.476,117.413L234.206,111.403L236.092,108.789L239.324,105.912L233.129,101.989L229.089,104.081L224.779,101.204L219.393,100.157L216.43,101.727ZM233.129,134.64L231.782,134.901L231.244,132.032L234.745,131.771ZM227.742,73.693L228.281,72.119L230.705,73.693L229.358,75.267L232.59,79.726L229.089,79.988L225.857,78.152Z"}, {"id": "25", "d": "M37.587,267.824L35.163,263.704L35.702,261.901L33.278,259.84L36.241,256.232L34.355,252.881L29.777,249.271L31.662,247.207L34.086,239.982L32.739,238.691L32.201,235.076L39.203,234.043L41.358,229.909L44.86,225.774L42.974,222.155L43.782,218.793L42.705,216.206L39.742,217.499L33.278,216.464L33.009,212.841L34.355,211.288L30.585,206.369L30.854,203.261L35.702,198.078L37.587,193.93L38.934,195.227L39.473,191.337L47.822,189.781L49.438,184.072L52.67,180.957L56.441,181.217L58.327,175.764L61.02,176.283L61.02,174.205L64.252,172.906L62.367,170.827L63.713,164.588L58.865,163.028L62.367,157.044L63.983,158.606L66.138,153.4L70.178,151.838L70.986,149.755L69.639,147.932L71.255,145.588L73.41,137.248L75.295,135.162L74.756,127.857L76.911,126.03L75.026,124.464L76.911,118.458L76.911,116.107L79.605,111.142L80.682,103.558L83.106,100.157L80.413,99.372L80.143,97.802L83.914,95.446L77.989,93.089L80.951,89.946L78.527,86.803L79.605,85.23L76.642,81.823L76.372,77.89L74.218,73.431L76.911,73.431L79.335,70.544L77.719,69.232L79.335,64.769L82.029,60.829L83.375,53.208L79.874,52.945L75.026,50.316L74.756,45.582L72.871,44.266L70.447,40.319L72.332,40.319L73.14,37.423L72.063,35.843L69.37,28.203L71.255,26.358L69.37,24.776L71.794,21.612L71.794,18.447L70.447,16.337L72.602,13.434L76.372,12.378L79.605,14.49L84.991,16.6L87.415,15.809L91.186,17.92L94.149,18.183L100.074,22.931L103.037,24.249L106.539,21.612L109.232,24.513L111.926,23.985L120.006,25.304L124.315,27.149L127.009,30.575L127.278,34.263L131.049,37.423L137.244,35.579L138.59,34.263L141.553,36.369L149.095,35.579L151.249,34.789L153.943,35.579L153.135,38.213L157.983,41.108L157.713,44.003L160.676,46.108L161.484,51.105L163.908,55.837L162.292,57.939L164.447,59.516L162.292,61.88L160.676,65.557L163.908,64.244L165.524,65.032L167.41,69.757L161.484,74.218L164.178,75.267L164.447,80.774L165.524,81.561L173.066,82.872L177.375,82.347L177.914,78.677L180.877,79.463L183.032,76.579L186.802,77.366L190.034,76.579L190.573,72.381L195.421,72.906L198.115,70.544L198.653,72.644L198.115,77.366L198.923,81.037L203.501,82.872L206.464,82.609L208.35,85.755L207.003,90.994L208.35,92.304L210.504,90.47L213.198,91.78L211.312,94.922L211.043,99.372L212.12,102.774L204.04,105.128L191.92,106.174L193.805,107.481L193.266,110.096L195.691,113.755L193.266,116.368L192.728,118.981L195.96,121.592L199.731,121.592L199.731,126.03L196.768,127.335L194.883,130.467L196.499,133.075L195.691,135.162L197.845,135.944L197.037,138.552L194.074,138.291L191.65,145.067L194.344,144.806L195.152,147.672L190.842,150.537L189.226,150.016L189.226,153.4L193.266,152.88L194.883,150.016L197.037,152.099L197.037,154.962L192.997,157.305L191.92,154.962L188.418,156.784L188.957,161.207L188.149,163.548L184.917,167.448L183.032,167.708L179.261,171.607L181.146,172.646L183.301,170.827L185.186,171.607L186.802,177.322L184.378,178.62L184.378,181.477L181.685,183.553L183.032,186.148L182.223,187.965L180.069,187.186L176.837,189.002L176.567,191.337L171.989,188.484L171.719,186.148L169.026,185.889L169.564,187.705L167.14,189.002L167.679,184.332L162.292,184.072L159.599,193.152L161.484,194.449L157.175,199.374L159.06,199.633L159.599,202.743L164.986,210.512L158.521,210.771L154.481,214.394L160.138,218.017L158.252,220.345L159.599,223.189L157.175,223.448L155.828,221.896L147.748,221.12L146.401,221.896L137.513,221.379L136.436,224.74L132.934,225.516L130.779,230.426L132.665,234.301L127.009,236.109L124.046,237.658L115.966,232.235L117.043,234.56L115.696,235.593L120.275,238.949L117.043,242.563L114.619,246.949L111.926,247.465L110.309,250.302L108.963,249.787L106.808,253.654L107.077,255.459L100.613,256.49L94.957,258.294L92.533,254.428L90.917,254.943L89.57,259.84L82.837,258.809L81.49,261.643L74.756,262.158L65.06,265.764L62.905,265.507L60.212,261.386L57.788,260.098L54.556,266.022L51.593,266.022L48.9,260.87L46.745,258.809L43.513,261.128L43.244,268.081ZM188.418,134.119L194.074,135.423L194.074,134.119ZM193.805,135.683L193.805,135.683L193.805,135.683ZM197.307,169.008L197.307,169.008L197.307,169.008Z"}, {"id": "43", "d": "M53.209,387.622L46.476,385.331L43.782,383.294L42.974,378.71L38.126,374.378L34.625,374.378L29.238,373.104L24.928,370.555L23.312,368.26L23.582,366.22L26.544,361.628L22.774,358.566L20.08,359.332L18.464,354.482L15.232,355.758L12,354.482L12.539,350.906L14.155,351.673L16.848,348.863L19.003,348.863L19.542,345.797L22.235,343.752L24.928,340.429L21.427,335.059L21.966,332.245L20.08,330.454L22.774,323.542L24.39,322.261L25.467,317.65L25.198,314.062L22.504,309.704L24.928,309.191L21.696,306.883L17.656,302.522L17.926,300.726L17.656,298.929L15.501,298.672L16.579,293.537L15.501,292.253L17.117,290.455L21.427,291.483L21.696,288.143L24.12,288.4L27.891,286.087L30.046,276.316L32.201,275.287L35.163,276.059L37.587,267.824L43.244,268.081L43.513,261.128L46.745,258.809L48.9,260.87L51.593,266.022L54.556,266.022L57.788,260.098L60.212,261.386L62.905,265.507L65.06,265.764L74.756,262.158L81.49,261.643L82.837,258.809L89.57,259.84L90.917,254.943L92.533,254.428L94.957,258.294L100.613,256.49L107.077,255.459L106.808,253.654L108.963,249.787L110.309,250.302L111.926,247.465L114.619,246.949L117.043,242.563L120.275,238.949L115.696,235.593L117.043,234.56L115.966,232.235L124.046,237.658L127.009,236.109L132.665,234.301L130.779,230.426L132.934,225.516L136.436,224.74L137.513,221.379L146.401,221.896L147.748,221.12L155.828,221.896L157.175,223.448L159.599,223.189L158.252,220.345L161.484,219.31L165.524,221.379L162.831,223.448L164.716,223.965L164.986,226.55L159.06,227.842L159.599,231.46L163.639,232.751L165.255,234.56L167.948,234.56L169.564,238.175L167.41,241.273L169.834,248.497L167.948,251.334L172.527,249.271L175.49,250.818L177.106,253.397L179.261,253.397L179.799,255.459L178.183,257.263L179.799,261.643L182.762,263.189L181.685,264.734L183.301,266.537L186.533,265.249L186.264,269.369L185.186,271.942L179.53,270.655L180.877,274.515L185.994,276.574L187.88,274.773L189.496,279.146L188.688,281.203L183.57,282.231L176.298,283.002L166.063,286.344L158.521,291.226L156.097,290.969L152.327,292.253L146.401,291.996L142.092,294.051L138.052,297.646L137.782,295.335L135.089,297.132L131.857,303.292L126.739,300.212L121.083,302.009L116.774,302.009L111.656,305.344L109.232,305.857L105.731,309.191L103.037,313.293L99.266,315.856L86.877,331.733L80.682,337.617L80.143,340.174L76.642,341.963L75.295,343.752L78.797,348.608L82.837,349.885L85.261,348.352L79.335,345.03L83.375,345.03L89.84,353.205L92.264,354.737L93.88,353.716L96.034,354.737L95.226,360.353L93.072,362.904L82.298,369.025L76.103,377.691L72.602,381.002L66.138,383.039L63.444,381.512L62.367,378.965L65.33,378.965L65.33,377.691L69.1,379.729L70.447,376.672L76.103,376.926L80.682,369.535L78.527,369.025L73.948,369.79L70.986,371.32L63.444,371.83L55.903,380.493ZM188.149,262.416L188.149,262.416L188.149,262.416Z"}],"pts":{"grain": [254.8, 248], "tomato": [296.8, 218.9], "rice": [80.1, 358], "oil": [94.5, 243.6], "seeds": [75.3, 205.2], "bcn": [251.3, 250.8]}};
+const ING=[
+ {id:"grain",tab:"Spent grain",k:"Brewery spent grain · the base",name:"Cerveseria Mar Blau",place:"Poblenou, Barcelona",flag:"Mar Blau · Poblenou, Barcelona",facts:[["Brewed","18 Nov 2026"],["Dried & milled","20 Nov 2026"],["Beer","Pale ale mash"],["Distance","≈ 6 km"]],story:"The barley and wheat in this batch were mashed for a pale ale. Instead of going to waste, the spent grain was dried and milled into flour within 48 hours."},
+ {id:"rice",tab:"Rice flour",k:"Broken rice flour",name:"Delta rice packer",place:"Deltebre, Ebro Delta",flag:"Rice · Ebro Delta",facts:[["Harvest","Sept 2026"],["Milled","12 Nov 2026"],["Type","Broken grains"],["Distance","≈ 180 km"]],story:"Broken grains are sorted out at a rice packer in the Ebro Delta because they don't look perfect in a bag. Ground into flour, they give the cracker its snap."},
+ {id:"tomato",tab:"Tomatoes",k:"Sun-dried Catalan tomatoes",name:"Hort del Maresme",place:"Mataró, Maresme coast",flag:"Tomatoes · Maresme",facts:[["Picked","Aug 2026"],["Dried","Sept 2026"],["Variety","Pera tomatoes"],["Distance","≈ 35 km"]],story:"Ripe tomatoes from the Maresme coast, dried in late summer and folded into the dough for a savory kick."},
+ {id:"oil",tab:"Olive oil",k:"Extra virgin olive oil",name:"Molí de la Plana",place:"Les Garrigues, Lleida",flag:"Olive oil · Garrigues",facts:[["Pressed","Nov 2025 harvest"],["Olive","Arbequina"],["Grade","Extra virgin"],["Distance","≈ 140 km"]],story:"Mild, fruity Arbequina oil from the dry hills of Les Garrigues keeps the crackers crisp and golden."},
+ {id:"seeds",tab:"Seeds",k:"Sunflower & flax seeds",name:"Camps de Ponent",place:"Mollerussa, Lleida plain",flag:"Seeds · Ponent",facts:[["Harvest","Summer 2026"],["Mix","Sunflower, flax"],["Roasted","15 Nov 2026"],["Distance","≈ 150 km"]],story:"Seeds from the farmland around Lleida add bite and a nutty finish on top of every cracker."},
+ {id:"all",tab:"All ingredients",k:"Batch SB-0147",name:"Five ingredients, one region",place:"Baked near Barcelona · 24 Nov 2026",facts:[["Ingredients","5 of 5 Catalan"],["Pouches","3,000"],["Best before","May 2027"],["Furthest","≈ 180 km"]],story:"Every ingredient in this batch was sourced inside Catalonia, with the spent grain coming straight from a Barcelona craft brewery."}
+];
+const svg=document.getElementById('map'),card=document.getElementById('card'),tabs=document.getElementById('tabs');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=G.pts;
+const base=G.provinces.map(p=>`<path class="prov" d="${p.d}"/>`).join('')+
+ `<text class="plab" x="300" y="95">GIRONA</text><text class="plab" x="80" y="150">LLEIDA</text><text class="plab" x="112" y="288">TARRAGONA</text><text class="plab" x="225" y="185">BARCELONA</text>`+
+ `<text class="sea" x="300" y="330">Mediterranean</text>`;
+function flag(x,y,label){
+  const w=label.length*7.4+22, right=x+w+8<398, fx=right?x+4:x-4-w;
+  return `<g class="flag"><line x1="${x}" y1="${y}" x2="${x}" y2="${y-34}" stroke="var(--green)" stroke-width="2"/><rect x="${fx}" y="${y-56}" width="${w}" height="26" rx="7"/><text x="${fx+11}" y="${y-38.5}">${esc(label)}</text></g>`;
+}
+function draw(id){
+  const pins=ING.filter(i=>i.id!=="all").map(i=>{
+    const [x,y]=P[i.id],on=id==="all"||id===i.id;
+    return `<g class="pin${on?'':' dim'}">${on?`<circle class="pulse" cx="${x}" cy="${y}" r="10"/>`:''}<circle class="dot" cx="${x}" cy="${y}" r="6.5" stroke="var(--card)" stroke-width="2.5"/></g>`;
+  }).join('');
+  const [bx,by]=P.bcn;
+  const city=id==="grain"?'':`<text class="city" x="${bx-6}" y="${by+20}" text-anchor="end">Barcelona</text>`;
+  const cur=ING.find(i=>i.id===id);
+  const fl=id==="all"?'':flag(P[id][0],P[id][1],cur.flag);
+  svg.innerHTML=base+city+pins+fl;
+}
+function show(id){
+  const i=ING.find(x=>x.id===id)||ING[0];
+  for(const b of tabs.children)b.setAttribute('aria-selected',b.dataset.id===i.id);
+  draw(i.id);
+  card.innerHTML=`<p class="kicker">${esc(i.k)}</p><h2>${esc(i.name)}</h2><p class="place">${esc(i.place)}</p><dl class="facts">${i.facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl><p class="story">${esc(i.story)}</p>`;
+}
+tabs.innerHTML=ING.map(i=>`<button class="tab" role="tab" data-id="${i.id}">${esc(i.tab)}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){show(b.dataset.id);b.scrollIntoView({inline:'nearest',block:'nearest'});}});
+tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...tabs.children],n=bs.findIndex(b=>b.getAttribute('aria-selected')==='true')+(e.key==='ArrowRight'?1:-1);const b=bs[(n+bs.length)%bs.length];b.focus();show(b.dataset.id);});
+show('grain');
+}
+</script>
+</body>
+</html>
